@@ -2,6 +2,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <algorithm>
 
 // Each animation frame in the sprite sheet is 32 pixels wide and 32 pixels tall.
 sf::Vector2i framesize(32, 32);
@@ -25,6 +26,11 @@ int main()
 
     // Limit the game to 60 frames per second so movement stays smooth and stable.
     window.setFramerateLimit(60);
+
+    const int worldwidth = 2000;
+    const int worldheight = 1600;
+    sf::View Camera = window.getDefaultView();
+
 
     // This texture stores the full turkey sprite sheet image in memory.
     sf::Texture turkey_sprite_sheet;
@@ -303,11 +309,24 @@ int main()
         // X chooses the animation frame column, and Y chooses the direction row.
         turkey.setTextureRect(sf::IntRect({animationframe * framesize.x, directionrow * framesize.y}, framesize));
 
+        sf::Vector2f TurkeyPosition = turkey.getPosition();
+
+        sf::Vector2f TurkeyScale = turkey.getScale();
+
+        sf::Vector2f TurkeyCenter(TurkeyPosition.x + framesize.x * TurkeyScale.x/2.0f,
+        TurkeyPosition.y + framesize.y * TurkeyScale.y/2.0f);
+        Camera.setCenter({std::clamp(TurkeyCenter.x, 400.f, worldwidth - 400.f),
+                 std::clamp(TurkeyCenter.y, 300.f, worldheight - 300.f) });
+        window.setView(Camera);
+
+
+        
+
         // Clear the window then load grass tiles
         window.clear();
-        for (int y = 0; y < 600; y += 32)
+        for (int y = 0; y < worldheight; y += 32)
         {
-            for (int x = 0; x < 800; x += 32)
+            for (int x = 0; x < worldwidth; x += 32)
             {
                 grass.setPosition({float(x), float(y)});
                 window.draw(grass);
