@@ -1,5 +1,7 @@
 #include <SFML/Graphics.hpp>
+#include <array>
 #include <iostream>
+#include <optional>
 #include <cstdlib>
 #include <ctime>
 
