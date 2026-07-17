@@ -18,6 +18,6 @@ FetchContent_MakeAvailable(SFML)
 
 add_executable(sfml_template main.cpp)
 target_compile_features(sfml_template PRIVATE cxx_std_17)
-target_link_libraries(sfml_template PRIVATE SFML::Graphics)
+target_link_libraries(sfml_template PRIVATE SFML::Graphics SFML::Audio)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT sfml_template)

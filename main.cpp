@@ -1,8 +1,12 @@
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
+
+
+
 
 // Each animation frame in the sprite sheet is 32 pixels wide and 32 pixels tall.
 sf::Vector2i framesize(32, 32);
@@ -30,6 +34,23 @@ int main()
     const int worldwidth = 2000;
     const int worldheight = 1600;
     sf::View Camera = window.getDefaultView();
+
+    //Here I am putting in music! I am using an old track from my college days- 
+    // to be replaced with something more chiptuney
+    // for final game. 
+
+    //sf::Music backgroundMusic;
+
+    // if (!backgroundMusic.openFromFile("/Users/ike/git/FarmGame/audio/ChickenGameLoop.wav"))
+    // {
+    //     std::cout << "ERROR! CANNOT FIND MUSIC!!" << std::endl;
+
+    //     return 555;
+        
+    // }
+
+    // backgroundMusic.play();
+
 
 
     // This texture stores the full turkey sprite sheet image in memory.
