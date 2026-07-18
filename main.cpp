@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
+#include <array>
 
 
 
@@ -251,6 +252,12 @@ int main()
         float fencewidth = 360.f;
         float fenceheight = 300.f;
 
+        //Here is the fence area points
+
+    std::array<sf::FloatRect, 2> fenceAreas = {
+        sf::FloatRect({410.f, 70.f}, {300.f, 150.f}),  // empty pen
+        sf::FloatRect({380.f, 260.f}, {360.f, 300.f})  // bull pen
+    };
     // Keep the game running while the window is open.
     while (window.isOpen())
     {
@@ -360,7 +367,12 @@ if (turkeyRect.findIntersection(stoneRect))
 {
     turkey.setPosition(oldTurkeyPosition);
 }
-       
+
+if (turkeyRect.findIntersection(fenceAreas.at(0)) || 
+                    turkeyRect.findIntersection(fenceAreas.at(1)))
+{
+    turkey.setPosition(oldTurkeyPosition);
+}
 
         // Choose the correct 32x32 rectangle from the sprite sheet.
         // X chooses the animation frame column, and Y chooses the direction row.
