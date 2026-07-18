@@ -548,6 +548,11 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
             }
         };
 
+        for(const sf::Sprite& chick:chicks)
+        {
+            window.draw(chick);
+        }
+
         drawfence(topfenceleft, topfencetop, topfencewidth, topfenceheight);
         drawfence(fenceleft, fencetop, fencewidth, fenceheight);
 
