@@ -20,6 +20,16 @@ sf::Vector2i chicksize(16, 16);
 // This is how long one animation frame stays on screen before switching.
 float animationFrameTime = 0.12f;
 
+// This function handles overlapping between player and environment blocks
+struct Rect { float x, y, width, height; };
+
+bool overlaps(const Rect& a, const Rect& b) {
+    return a.x < b.x + b.width &&
+           a.x + a.width > b.x &&
+           a.y < b.y + b.height &&
+           a.y + a.height > b.y;
+};
+
 int main()
 {
     // initialize randomizer
@@ -229,6 +239,18 @@ int main()
     // This stores which row of the sprite sheet should be shown right now.
     int directionrow = 0;
 
+    // Fence rectangle that also defines the bull's allowed movement area.
+
+        float topfenceleft = 410.f;
+        float topfencetop = 70.f;
+        float topfencewidth = 300.f;
+        float topfenceheight = 150.f;
+
+        float fenceleft = 380.f;
+        float fencetop = 260.f;
+        float fencewidth = 360.f;
+        float fenceheight = 300.f;
+
     // Keep the game running while the window is open.
     while (window.isOpen())
     {
@@ -323,8 +345,22 @@ int main()
             anim_timer = 0.f;
         }
 
+        sf::Vector2f oldTurkeyPosition = turkey.getPosition();
+
         // Apply the movement calculated from the keyboard input.
         turkey.move(movement);
+
+        pebble.setPosition({210.f, 360.f});
+
+        sf::FloatRect turkeyRect = turkey.getGlobalBounds();
+        sf::FloatRect stoneRect = pebble.getGlobalBounds();
+
+        //The Collision code should go here!
+if (turkeyRect.findIntersection(stoneRect))
+{
+    turkey.setPosition(oldTurkeyPosition);
+}
+       
 
         // Choose the correct 32x32 rectangle from the sprite sheet.
         // X chooses the animation frame column, and Y chooses the direction row.
@@ -363,24 +399,18 @@ int main()
         window.draw(smallgrass);
 
         // Draw a few stone decoration sprites on top of the background.
-        pebble.setPosition({210.f, 360.f});
+        
         window.draw(pebble);
-        pebble.setPosition({520.f, 280.f});
-        window.draw(pebble);
-        pebble.setPosition({700.f, 470.f});
-        window.draw(pebble);
+        // pebble.setPosition({520.f, 280.f});
+        // window.draw(pebble);
+        // pebble.setPosition({700.f, 470.f});
+        // window.draw(pebble);
 
-        // Fence rectangle that also defines the bull's allowed movement area.
+       
 
-        float topfenceleft = 410.f;
-        float topfencetop = 70.f;
-        float topfencewidth = 300.f;
-        float topfenceheight = 150.f;
 
-        float fenceleft = 380.f;
-        float fencetop = 260.f;
-        float fencewidth = 360.f;
-        float fenceheight = 300.f;
+
+        
         // Distance between repeated fence sprites when drawing the pen border.
         float horizontalfencestep = horizontal_fence_sprite.getSize().x * horizontalfence.getScale().x;
         float verticalfencestep = vertical_fence_sprite.getSize().y * verticalfence.getScale().y;
