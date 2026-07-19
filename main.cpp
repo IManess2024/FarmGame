@@ -140,9 +140,9 @@ int main()
         sf::Sprite (chick_sprite_sheet, sf::IntRect({0, 0}, chicksize))
     };
 
-    chicks[0].setPosition({420.f, 320.f});
-    chicks[1].setPosition({610.f, 320.f});
-    chicks[2].setPosition({630.f, 480.f});
+    chicks[0].setPosition({450.f, 110.f});
+    chicks[1].setPosition({580.f, 130.f});
+    chicks[2].setPosition({650.f, 170.f});
 
     //This loop may not be necessary- will require some experimentation
 
@@ -482,6 +482,13 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         float insideright = fenceleft + fencewidth - fencemargin;
         float insidebottom = fencetop + fenceheight - fencemargin;
 
+        // Inner fence bounds for the chick's pen
+        float topInsideLeft = topfenceleft + fencemargin + 20.f;
+        float topInsideTop = topfencetop + fencemargin + 20.f;
+        float topInsideRight = topfenceleft + topfencewidth - fencemargin;
+        float topInsideBottom = topfencetop + topfenceheight - fencemargin;
+
+
         chickanimtimer += dt;
         if(chickanimtimer>=animationFrameTime)
         {
@@ -504,13 +511,13 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
             
             chicks[i].move({chickmoves[i].x * chickspeed * dt, chickmoves[i].y * chickspeed * dt});
             sf::Vector2f chickpos = chicks[i].getPosition();
-            float chickright = insideright - chicksize.x * chicks[i].getScale().x;
-            float chickbottom = insidebottom - chicksize.y * chicks[i].getScale().y;
-            bool chickhitfence = chickpos.x < insideleft || chickpos.x > chickright ||
-            chickpos.y < insidetop || chickpos.y > chickbottom;
+            float chickright = topInsideRight - chicksize.x * chicks[i].getScale().x;
+            float chickbottom = topInsideBottom - chicksize.y * chicks[i].getScale().y;
+            bool chickhitfence = chickpos.x < topInsideLeft || chickpos.x > chickright ||
+                     chickpos.y < topInsideTop || chickpos.y > chickbottom;
 
-            chickpos.x = std::clamp(chickpos.x, insideleft, chickright);
-            chickpos.y = std::clamp(chickpos.y, insidetop, chickbottom);
+            chickpos.x = std::clamp(chickpos.x, topInsideLeft, chickright);
+            chickpos.y = std::clamp(chickpos.y, topInsideTop, chickbottom);
 
             chicks[i].setPosition(chickpos);
 
