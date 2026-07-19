@@ -472,13 +472,15 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         // Distance between repeated fence sprites when drawing the pen border.
         float horizontalfencestep = horizontal_fence_sprite.getSize().x * horizontalfence.getScale().x;
         float verticalfencestep = vertical_fence_sprite.getSize().y * verticalfence.getScale().y;
-        // Keeps the bull slightly inside the visible fence instead of touching the outer sprite edge.
+        float horizontalfenceheight = horizontal_fence_sprite.getSize().y * horizontalfence.getScale().y;
+        float verticalfencewidth = vertical_fence_sprite.getSize().x * verticalfence.getScale().x;
+        // Keeps the animals slightly inside the visible fence instead of touching its inner edge.
         float fencemargin = 12.f;
         // Inner fence bounds used for collision checks.
-        float insideleft = fenceleft + fencemargin;
-        float insidetop = fencetop + fencemargin;
+        float insideleft = fenceleft + verticalfencewidth + fencemargin;
+        float insidetop = fencetop + horizontalfenceheight + fencemargin;
         float insideright = fenceleft + fencewidth - fencemargin;
-        float insidebottom = fencetop + fenceheight + fencemargin;
+        float insidebottom = fencetop + fenceheight - fencemargin;
 
         chickanimtimer += dt;
         if(chickanimtimer>=animationFrameTime)
