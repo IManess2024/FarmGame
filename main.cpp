@@ -99,6 +99,51 @@ int main()
     sf::Sprite smallgrass(grass_particle);
     smallgrass.setScale({2.0f, 2.0f});
 
+    // grass particle locations
+
+    std::array<sf::Vector2f, 40> grassPositions = {
+    sf::Vector2f({120.f, 90.f}),
+    sf::Vector2f({620.f, 160.f}),
+    sf::Vector2f({380.f, 430.f}),
+    sf::Vector2f({890.f, 120.f}),
+    sf::Vector2f({1120.f, 280.f}),
+    sf::Vector2f({1480.f, 180.f}),
+    sf::Vector2f({1780.f, 350.f}),
+    sf::Vector2f({950.f, 540.f}),
+    sf::Vector2f({1310.f, 650.f}),
+    sf::Vector2f({1650.f, 720.f}),
+    sf::Vector2f({160.f, 780.f}),
+    sf::Vector2f({520.f, 920.f}),
+    sf::Vector2f({1040.f, 860.f}),
+    sf::Vector2f({1420.f, 1050.f}),
+    sf::Vector2f({1850.f, 1160.f}),
+    sf::Vector2f({280.f, 1270.f}),
+    sf::Vector2f({710.f, 1400.f}),
+    sf::Vector2f({1180.f, 1320.f}),
+    sf::Vector2f({1540.f, 1460.f}),
+    sf::Vector2f({1900.f, 1510.f}),
+    sf::Vector2f({75.f, 250.f}),
+    sf::Vector2f({330.f, 620.f}),
+    sf::Vector2f({760.f, 310.f}),
+    sf::Vector2f({1010.f, 90.f}),
+    sf::Vector2f({1360.f, 430.f}),
+    sf::Vector2f({1720.f, 590.f}),
+    sf::Vector2f({1940.f, 180.f}),
+    sf::Vector2f({220.f, 1050.f}),
+    sf::Vector2f({460.f, 1160.f}),
+    sf::Vector2f({810.f, 730.f}),
+    sf::Vector2f({1090.f, 1120.f}),
+    sf::Vector2f({1260.f, 920.f}),
+    sf::Vector2f({1590.f, 970.f}),
+    sf::Vector2f({1810.f, 1360.f}),
+    sf::Vector2f({100.f, 1490.f}),
+    sf::Vector2f({640.f, 1540.f}),
+    sf::Vector2f({970.f, 1450.f}),
+    sf::Vector2f({1330.f, 1260.f}),
+    sf::Vector2f({1680.f, 1540.f}),
+    sf::Vector2f({1960.f, 920.f})
+};
+
     // stone sprite making
 
     sf::Texture stones_sprite_sheet;
@@ -449,12 +494,11 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         }
 
         // Draw a few grass decoration sprites on top of the background.
-        smallgrass.setPosition({120.f, 90.f});
-        window.draw(smallgrass);
-        smallgrass.setPosition({620.f, 160.f});
-        window.draw(smallgrass);
-        smallgrass.setPosition({380.f, 430.f});
-        window.draw(smallgrass);
+        for (const sf::Vector2f& position : grassPositions)
+        {
+            smallgrass.setPosition(position);
+            window.draw(smallgrass);
+        }
 
         // Draw a few stone decoration sprites on top of the background.
         
