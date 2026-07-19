@@ -234,6 +234,49 @@ int main()
     // Bull movement speed in pixels per second.
     float bullspeed = 45.f;
 
+    //
+
+    std::array<sf::Vector2f, 3> chickmoves = {
+
+        sf::Vector2f(1.f, 0.f),
+        sf::Vector2f(-1.f, 0.f),
+        sf::Vector2f(0.f, 1.f)
+    };
+
+    std::array<int, 4> chickmovementrows = {
+
+        rightRow,
+        leftRow,
+        upRow,
+        downRow
+    };
+
+    std::array<sf::Vector2f, 4> chickmovementdirections = {
+
+        sf::Vector2f(1.f, 0.f),
+        sf::Vector2f(-1.f, 0.f),
+        sf::Vector2f(0.f, 1.f),
+        sf::Vector2f(0.f, -1.f)
+    };
+
+    std::array<int, 3> chickdirectionrows = {
+
+        rightRow,
+        leftRow,
+        downRow
+    };
+
+    std::array<float, 3> chicktimers = {
+
+        0.f, 0.5f, 1.f
+    };
+
+    float chickanimtimer = 0.f;
+    int chickanimationframe = 0;
+    float chickspeed = 35.f;
+
+
+
     // The clock measures the time between frames.
     sf::Clock clock;
 
@@ -326,6 +369,9 @@ int main()
                 directionrow = rightRow;
             }
         }
+        
+
+        
 
         // Animate only while the turkey is moving.
         if (movement.x != 0.f || movement.y != 0.f)
@@ -433,6 +479,44 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         float insidetop = fencetop + fencemargin;
         float insideright = fenceleft + fencewidth - fencemargin;
         float insidebottom = fencetop + fenceheight + fencemargin;
+
+        chickanimtimer += dt;
+        if(chickanimtimer>=animationFrameTime)
+        {
+            chickanimtimer = 0.f;
+            chickanimationframe = (chickanimationframe +1)%6;
+        }
+
+        for(int i = 0; i < chicks.size(); i++)
+        {
+            chicktimers[i] -= dt;
+            if(chicktimers[i]<0.f)
+            {
+                int direction = std::rand() % 4;
+                chickmoves[i] = chickmovementdirections[direction];
+                chickdirectionrows[i] = chickmovementrows[direction];
+                chicktimers[i] = 1.f + (std::rand() % 200) / 100.f;
+            }
+
+            chicks[i].setTextureRect(sf::IntRect({chickanimationframe * chicksize.x, chickdirectionrows[i] * chicksize.y}, chicksize));
+            
+            chicks[i].move({chickmoves[i].x * chickspeed * dt, chickmoves[i].y * chickspeed * dt});
+            sf::Vector2f chickpos = chicks[i].getPosition();
+            float chickright = insideright - chicksize.x * chicks[i].getScale().x;
+            float chickbottom = insidebottom - chicksize.y * chicks[i].getScale().y;
+            bool chickhitfence = chickpos.x < insideleft || chickpos.x > chickright ||
+            chickpos.y < insidetop || chickpos.y > chickbottom;
+
+            chickpos.x = std::clamp(chickpos.x, insideleft, chickright);
+            chickpos.y = std::clamp(chickpos.y, insidetop, chickbottom);
+
+            chicks[i].setPosition(chickpos);
+
+            if (chickhitfence)
+            {
+                chicktimers[i] = 0.f;
+            }
+        }
 
         // Reduce the timer every frame; when it reaches zero the bull picks a new direction.
         bulltimer -= dt;
