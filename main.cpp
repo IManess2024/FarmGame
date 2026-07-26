@@ -7,8 +7,6 @@
 #include <array>
 
 
-
-
 // Each animation frame in the sprite sheet is 32 pixels wide and 32 pixels tall.
 sf::Vector2i framesize(32, 32);
 
@@ -61,6 +59,21 @@ int main()
     // }
 
     // backgroundMusic.play();
+
+    // Making the Guy's house
+
+    sf::Texture house_sprite_sheet;
+
+    //Loading sprite sheet from textures folder
+
+    if (!house_sprite_sheet.loadFromFile("/Users/ike/git/FarmGame/Textures/Farm RPG FREE 16x16 - Tiny Asset Pack/Objects/House.png"))
+    {
+        // If the file cannot be loaded, print an error message.
+        std::cout << "ERROR" << std::endl;
+
+        // Stop the program because the turkey sprite cannot be drawn without this texture.
+        return 9;
+    }
 
 
 
@@ -195,7 +208,16 @@ int main()
     {
         chicks[i].setScale({1.5, 1.5});
     }
-    
+
+    //Guy House Sprite
+
+    sf::Sprite House(house_sprite_sheet, sf::IntRect({144,0}, {80,112}));
+
+    //house position
+
+    House.setPosition({40, 10});
+    House.setScale({4.5,4.5});
+
 
     // bull sprite
 
@@ -508,7 +530,9 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         // pebble.setPosition({700.f, 470.f});
         // window.draw(pebble);
 
-       
+
+        // House draw
+       window.draw(House);
 
 
 
