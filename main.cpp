@@ -5,7 +5,27 @@
 #include <ctime>
 #include <algorithm>
 #include <array>
+#include <optional>
 
+//This function takes the given parameters to generate sprites!
+
+sf::Sprite createSprite(const sf::Texture& texture,
+     sf::Vector2f position,
+      sf::Vector2f scale,
+       std::optional<sf::IntRect> textureRectangle = std::nullopt)
+{
+    sf::Sprite sprite(texture);
+    sprite.setPosition(position);
+    sprite.setScale(scale);
+
+    if(textureRectangle)
+    {
+        sprite.setTextureRect(*textureRectangle);
+    }
+
+    return sprite;
+
+}
 
 // Each animation frame in the sprite sheet is 32 pixels wide and 32 pixels tall.
 sf::Vector2i framesize(32, 32);
@@ -28,6 +48,38 @@ bool overlaps(const Rect& a, const Rect& b) {
            a.y < b.y + b.height &&
            a.y + a.height > b.y;
 };
+
+// This function chooses a new random direction for an animal.
+void chooseRandomDirection(
+
+    // This is the animal's movement direction. The function will change it.
+    sf::Vector2f& movement,
+
+    // This stores which animation row the animal should show. The function will change it.
+    int& directionRow,
+
+    // This is the animal's countdown timer. The function resets it.
+    float& timer,
+
+    // This is the list of possible movement directions.
+    const std::array<sf::Vector2f, 4>& directions,
+
+    // This is the matching list of animation-row numbers.
+    const std::array<int, 4>& directionRows)
+{
+    // Pick a random whole number: 0, 1, 2, or 3.
+    int choice = std::rand() % 4;
+
+    // Give the animal the direction at that number in the directions list.
+    movement = directions[choice];
+
+    // Give the animal the matching animation row.
+    directionRow = directionRows[choice];
+
+    // Set a new random wait time from 1 to just under 3 seconds.
+    timer = 1.f + (std::rand() % 200) / 100.f;
+}
+
 
 int main()
 {
@@ -179,6 +231,8 @@ int main()
         return 5;
     }
 
+
+
     // Load the texture for chicks
     sf::Texture chick_sprite_sheet;
 
@@ -193,21 +247,10 @@ int main()
     
 
     std::array<sf::Sprite, 3> chicks = {
-        sf::Sprite (chick_sprite_sheet, sf::IntRect({0, 0}, chicksize)),
-        sf::Sprite (chick_sprite_sheet, sf::IntRect({0, 0}, chicksize)),
-        sf::Sprite (chick_sprite_sheet, sf::IntRect({0, 0}, chicksize))
+        createSprite (chick_sprite_sheet, {450.f,110.f}, {1.5,1.5}, sf::IntRect({0, 0}, chicksize)),
+        createSprite (chick_sprite_sheet, {580.f, 130.f}, {1.5,1.5}, sf::IntRect({0, 0}, chicksize)),
+        createSprite (chick_sprite_sheet, {650.f, 170.f}, {1.5,1.5},  sf::IntRect({0, 0}, chicksize))
     };
-
-    chicks[0].setPosition({450.f, 110.f});
-    chicks[1].setPosition({580.f, 130.f});
-    chicks[2].setPosition({650.f, 170.f});
-
-    //This loop may not be necessary- will require some experimentation
-
-    for (int i = 0; i < 3; i++)
-    {
-        chicks[i].setScale({1.5, 1.5});
-    }
 
     //Guy House Sprite
 
@@ -303,41 +346,6 @@ int main()
 
     //
 
-    std::array<sf::Vector2f, 3> chickmoves = {
-
-        sf::Vector2f(1.f, 0.f),
-        sf::Vector2f(-1.f, 0.f),
-        sf::Vector2f(0.f, 1.f)
-    };
-
-    std::array<int, 4> chickmovementrows = {
-
-        rightRow,
-        leftRow,
-        upRow,
-        downRow
-    };
-
-    std::array<sf::Vector2f, 4> chickmovementdirections = {
-
-        sf::Vector2f(1.f, 0.f),
-        sf::Vector2f(-1.f, 0.f),
-        sf::Vector2f(0.f, 1.f),
-        sf::Vector2f(0.f, -1.f)
-    };
-
-    std::array<int, 3> chickdirectionrows = {
-
-        rightRow,
-        leftRow,
-        downRow
-    };
-
-    std::array<float, 3> chicktimers = {
-
-        0.f, 0.5f, 1.f
-    };
-
     float chickanimtimer = 0.f;
     int chickanimationframe = 0;
     float chickspeed = 35.f;
@@ -368,6 +376,62 @@ int main()
         sf::FloatRect({410.f, 70.f}, {300.f, 150.f}),  // empty pen
         sf::FloatRect({380.f, 260.f}, {360.f, 300.f})  // bull pen
     };
+
+// This list holds the four directions an animal can walk.
+std::array<sf::Vector2f, 4> directions = {
+
+    // Number 0: walk right.
+    sf::Vector2f({1.f, 0.f}),
+
+    // Number 1: walk left.
+    sf::Vector2f({-1.f, 0.f}),
+
+    // Number 2: walk down.
+    sf::Vector2f({0.f, 1.f}),
+
+    // Number 3: walk up.
+    sf::Vector2f({0.f, -1.f})
+};
+
+// This list says which sprite-sheet row matches each direction above.
+std::array<int, 4> directionRows = {
+
+    // Number 0 matches the right-walking sprites.
+    rightRow,
+
+    // Number 1 matches the left-walking sprites.
+    leftRow,
+
+    // Number 2 matches the down-walking sprites.
+    downRow,
+
+    // Number 3 matches the up-walking sprites.
+    upRow
+};
+
+
+
+    std::array<sf::Vector2f, 3> chickmoves = {
+
+        sf::Vector2f(1.f, 0.f),
+        sf::Vector2f(-1.f, 0.f),
+        sf::Vector2f(0.f, 1.f)
+    };
+
+
+    std::array<int, 3> chickdirectionrows = {
+
+        rightRow,
+        leftRow,
+        downRow
+    };
+
+    std::array<float, 3> chicktimers = {
+
+        0.f, 0.5f, 1.f
+    };
+
+
     // Keep the game running while the window is open.
     while (window.isOpen())
     {
@@ -564,84 +628,80 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
             chickanimationframe = (chickanimationframe +1)%6;
         }
 
-        for(int i = 0; i < chicks.size(); i++)
-        {
-            chicktimers[i] -= dt;
-            if(chicktimers[i]<0.f)
-            {
-                int direction = std::rand() % 4;
-                chickmoves[i] = chickmovementdirections[direction];
-                chickdirectionrows[i] = chickmovementrows[direction];
-                chicktimers[i] = 1.f + (std::rand() % 200) / 100.f;
-            }
+        for (int i = 0; i < chicks.size(); i++)
+{
+    // Count down until this chick chooses a new direction.
+    chicktimers[i] -= dt;
 
-            chicks[i].setTextureRect(sf::IntRect({chickanimationframe * chicksize.x, chickdirectionrows[i] * chicksize.y}, chicksize));
-            
-            chicks[i].move({chickmoves[i].x * chickspeed * dt, chickmoves[i].y * chickspeed * dt});
-            sf::Vector2f chickpos = chicks[i].getPosition();
-            float chickright = topInsideRight - chicksize.x * chicks[i].getScale().x;
-            float chickbottom = topInsideBottom - chicksize.y * chicks[i].getScale().y;
-            bool chickhitfence = chickpos.x < topInsideLeft || chickpos.x > chickright ||
-                     chickpos.y < topInsideTop || chickpos.y > chickbottom;
+    // Pick a new direction when its timer runs out.
+    if (chicktimers[i] < 0.f)
+    {
+        chooseRandomDirection(
+            chickmoves[i],
+            chickdirectionrows[i],
+            chicktimers[i],
+            directions,
+            directionRows
+        );
+    }
 
-            chickpos.x = std::clamp(chickpos.x, topInsideLeft, chickright);
-            chickpos.y = std::clamp(chickpos.y, topInsideTop, chickbottom);
+    // Show the correct walking-animation frame.
+    chicks[i].setTextureRect(
+        sf::IntRect(
+            {chickanimationframe * chicksize.x,
+             chickdirectionrows[i] * chicksize.y},
+            chicksize
+        )
+    );
 
-            chicks[i].setPosition(chickpos);
+    // Move this chick in its chosen direction.
+    chicks[i].move({
+        chickmoves[i].x * chickspeed * dt,
+        chickmoves[i].y * chickspeed * dt
+    });
 
-            if (chickhitfence)
-            {
-                chicktimers[i] = 0.f;
-            }
-        }
+    // Get the chick's new position.
+    sf::Vector2f chickpos = chicks[i].getPosition();
 
-        // Reduce the timer every frame; when it reaches zero the bull picks a new direction.
-        bulltimer -= dt;
+    // Find the furthest right and bottom positions the chick can use.
+    float chickright = topInsideRight - chicksize.x * chicks[i].getScale().x;
+    float chickbottom = topInsideBottom - chicksize.y * chicks[i].getScale().y;
 
-        if (bulltimer < 0.f)
-        {
-            // Choose one of four straight-line directions: right, left, down, or up.
-            int direction = std::rand() % 4;
-            if (direction == 0)
-            {
-                bullmove = {1.f, 0.f};
-                bulldirectionrow = rightRow;
-            }
-            if (direction == 1)
-            {
-                bullmove = {-1.f, 0.f};
-                bulldirectionrow = leftRow;
-            }
-            if (direction == 2)
-            {
-                bullmove = {0.f, 1.f};
-                bulldirectionrow = downRow;
-            }
-            if (direction == 3)
-            {
-                bullmove = {0.f, -1.f};
-                bulldirectionrow = upRow;
-            }
-            // Wait 1 to 3 seconds before choosing another random direction.
-            bulltimer = 1.f + (std::rand() % 200) / 100.f;
-        }
+    // Check whether the chick reached a fence.
+    bool chickhitfence = chickpos.x < topInsideLeft ||
+                         chickpos.x > chickright ||
+                         chickpos.y < topInsideTop ||
+                         chickpos.y > chickbottom;
 
-        bool bullmovement = bullmove.x != 0.f || bullmove.y != 0.f;
+    // Keep the chick inside its pen.
+    chickpos.x = std::clamp(chickpos.x, topInsideLeft, chickright);
+    chickpos.y = std::clamp(chickpos.y, topInsideTop, chickbottom);
+    chicks[i].setPosition(chickpos);
 
-        if (bullmovement)
-        {
-            bull_anim_timer += dt;
-            if (bull_anim_timer >= animationFrameTime)
-            {
-                bull_anim_timer = 0.f;
-                bull_animation_frame = (bull_animation_frame + 1) % 6;
-            }
-        }
-        else
-        {
-            bull_animation_frame = 0;
-            bull_anim_timer = 0.f;
-        }
+    // Tell it to pick a new direction next frame after a fence hit.
+    if (chickhitfence)
+    {
+        chicktimers[i] = 0.f;
+    }
+}
+
+
+
+        // Reduce the bull's direction timer by the time since the last frame.
+bulltimer -= dt;
+
+// Check whether it is time for the bull to choose a new direction.
+if (bulltimer < 0.f)
+{
+    // Choose a direction, animation row, and new timer for the bull.
+    chooseRandomDirection(
+        bullmove,          // The bull's movement direction.
+        bulldirectionrow,  // The bull's sprite-sheet row.
+        bulltimer,         // The bull's direction timer.
+        directions,        // The four possible directions.
+        directionRows      // The sprite row for each direction.
+    );
+}
 
         bull.setTextureRect(sf::IntRect({bull_animation_frame * bullsize.x, bulldirectionrow * bullsize.y}, bullsize));
 
