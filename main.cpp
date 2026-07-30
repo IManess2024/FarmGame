@@ -39,6 +39,24 @@ sf::Vector2i chicksize(16, 16);
 // This is how long one animation frame stays on screen before switching.
 float animationFrameTime = 0.12f;
 
+//This is the timer for the farmer's movement.
+sf::Vector2f farmerMove({1.f, 0.f});
+int farmerDirectionRow = 2;  // Side-facing row.
+float farmerTimer = 0.f;
+float farmerSpeed = 40.f;
+
+float farmerAnimationTimer = 0.f;
+int farmerAnimationFrame = 0;
+
+// Right and left use the side-facing animation row.
+// Down uses row 0; up uses row 1.
+std::array<int, 4> farmerDirectionRows = {
+    2,  // right
+    2,  // left
+    0,  // down
+    1   // up
+};
+
 // This function handles overlapping between player and environment blocks
 struct Rect { float x, y, width, height; };
 
@@ -112,6 +130,16 @@ int main()
 
     // backgroundMusic.play();
 
+    //Textures for farmer
+    sf::Texture farmerWalkTexture;
+
+if (!farmerWalkTexture.loadFromFile(
+    "Textures/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Walk.png"))
+{
+    std::cout << "Could not load farmer walking texture\n";
+    return 10;
+}
+
     // Making the Guy's house
 
     sf::Texture house_sprite_sheet;
@@ -127,7 +155,15 @@ int main()
         return 9;
     }
 
+    //Farmer sprite loading
+    sf::Vector2i farmerFrameSize(32, 32);
 
+sf::Sprite farmer = createSprite(
+    farmerWalkTexture,                         // Farmer walking texture.
+    {900.f, 400.f},                            // Starting world position.
+    {1.7f, 1.7f},                              // Display scale.
+    sf::IntRect({0, 0}, farmerFrameSize)       // First animation frame.
+);
 
     // This texture stores the full turkey sprite sheet image in memory.
     sf::Texture turkey_sprite_sheet;
@@ -377,6 +413,11 @@ int main()
         sf::FloatRect({380.f, 260.f}, {360.f, 300.f})  // bull pen
     };
 
+    
+//Here is the world boundary rectangle 
+    sf::FloatRect WorldBounds ({0,0}, {2000, 1600});
+    
+
 // This list holds the four directions an animal can walk.
 std::array<sf::Vector2f, 4> directions = {
 
@@ -551,6 +592,12 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
     turkey.setPosition(oldTurkeyPosition);
 }
 
+if (!turkeyRect.findIntersection(WorldBounds))
+{
+    turkey.setPosition(oldTurkeyPosition);
+}
+
+
         // Choose the correct 32x32 rectangle from the sprite sheet.
         // X chooses the animation frame column, and Y chooses the direction row.
         turkey.setTextureRect(sf::IntRect({animationframe * framesize.x, directionrow * framesize.y}, framesize));
@@ -566,6 +613,52 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
         window.setView(Camera);
 
 
+
+        
+
+    //Farmer movement
+farmerTimer -= dt;
+
+    if (farmerTimer < 0.f)
+{
+    chooseRandomDirection(
+        farmerMove,
+        farmerDirectionRow,
+        farmerTimer,
+        directions,
+        farmerDirectionRows
+    );
+}
+
+sf::Vector2f oldFarmerPosition = farmer.getPosition();
+
+farmer.move({
+    farmerMove.x * farmerSpeed * dt,
+    farmerMove.y * farmerSpeed * dt
+});
+
+if (farmer.getGlobalBounds().findIntersection(fenceAreas[0]) ||
+    farmer.getGlobalBounds().findIntersection(fenceAreas[1]))
+{
+    farmer.setPosition(oldFarmerPosition);
+    farmerTimer = 0.f;
+}
+
+farmerAnimationTimer += dt;
+
+if (farmerAnimationTimer >= animationFrameTime)
+{
+    farmerAnimationTimer = 0.f;
+    farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
+}
+
+farmer.setTextureRect(
+    sf::IntRect(
+        {farmerAnimationFrame * farmerFrameSize.x,
+         farmerDirectionRow * farmerFrameSize.y},
+        farmerFrameSize
+    )
+);
         
 
         // Clear the window then load grass tiles
@@ -597,6 +690,9 @@ if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
 
         // House draw
        window.draw(House);
+
+       //Farmer draw
+       window.draw(farmer);
 
 
 

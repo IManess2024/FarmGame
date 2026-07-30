@@ -4,20 +4,23 @@ project(SFMLTemplate LANGUAGES CXX)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-include(FetchContent)
 
-FetchContent_Declare(SFML
-    GIT_REPOSITORY https://github.com/SFML/SFML.git
-    GIT_TAG 3.1.0
-    GIT_SHALLOW ON
-    EXCLUDE_FROM_ALL
-    SYSTEM
+
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Audio)
+
+
+
+add_executable(farm_game main.cpp)
+
+# Copy game images beside the executable after every build.
+add_custom_command(
+    TARGET farm_game POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/Textures
+            $<TARGET_FILE_DIR:farm_game>/Textures
 )
 
-FetchContent_MakeAvailable(SFML)
-
-add_executable(sfml_template main.cpp)
-target_compile_features(sfml_template PRIVATE cxx_std_17)
-target_link_libraries(sfml_template PRIVATE SFML::Graphics SFML::Audio)
+target_compile_features(farm_game PRIVATE cxx_std_17)
+target_link_libraries(farm_game PRIVATE SFML::Graphics SFML::Audio)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT sfml_template)
