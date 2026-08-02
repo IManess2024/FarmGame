@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <cmath>
 
 //This function takes the given parameters to generate sprites!
 
@@ -97,6 +98,30 @@ void chooseRandomDirection(
     // Set a new random wait time from 1 to just under 3 seconds.
     timer = 1.f + (std::rand() % 200) / 100.f;
 }
+
+//This function tells the farmer to get cookin
+
+void chaseDirection(
+
+    // This is the animal's movement direction. The function will change it.
+    sf::Vector2f& movement,
+
+    // This stores which animation row the animal should show. The function will change it.
+    int& directionRow,
+
+    // This is the animal's countdown timer. The function resets it.
+    float& timer,
+
+    // This is the list of possible movement directions.
+    const std::array<sf::Vector2f, 4>& directions,
+
+    // This is the matching list of animation-row numbers.
+    const std::array<int, 4>& directionRows)
+    {
+        //farmer direction imperative
+        
+    }
+
 
 
 int main()
@@ -616,8 +641,24 @@ if (!turkeyRect.findIntersection(WorldBounds))
 
         
 
-    //Farmer movement
-farmerTimer -= dt;
+//Farmer movement - The farmer will either randomly move around, or chase the turkey if it moves within close distance to the farmer.
+
+sf::Vector2f visualDistance = turkey.getPosition() - farmer.getPosition();
+sf::Vector2f minimalChaseDistance = {25.f,25.f};
+float farmerTurkeyDistance = std::sqrt(
+    visualDistance.x * visualDistance.x + visualDistance.y * visualDistance.y
+);
+
+
+if(farmerTurkeyDistance < 210.f)
+{
+    farmerTimer -= dt;
+    
+    
+}
+    else
+{
+    farmerTimer -= dt;
 
     if (farmerTimer < 0.f)
 {
@@ -659,7 +700,7 @@ farmer.setTextureRect(
         farmerFrameSize
     )
 );
-        
+}
 
         // Clear the window then load grass tiles
         window.clear();
