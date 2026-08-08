@@ -8,24 +8,23 @@
 #include <optional>
 #include <cmath>
 
-//This function takes the given parameters to generate sprites!
+// This function takes the given parameters to generate sprites!
 
-sf::Sprite createSprite(const sf::Texture& texture,
-     sf::Vector2f position,
-      sf::Vector2f scale,
-       std::optional<sf::IntRect> textureRectangle = std::nullopt)
+sf::Sprite createSprite(const sf::Texture &texture,
+                        sf::Vector2f position,
+                        sf::Vector2f scale,
+                        std::optional<sf::IntRect> textureRectangle = std::nullopt)
 {
     sf::Sprite sprite(texture);
     sprite.setPosition(position);
     sprite.setScale(scale);
 
-    if(textureRectangle)
+    if (textureRectangle)
     {
         sprite.setTextureRect(*textureRectangle);
     }
 
     return sprite;
-
 }
 
 // Each animation frame in the sprite sheet is 32 pixels wide and 32 pixels tall.
@@ -40,9 +39,9 @@ sf::Vector2i chicksize(16, 16);
 // This is how long one animation frame stays on screen before switching.
 float animationFrameTime = 0.12f;
 
-//This is the timer for the farmer's movement.
+// This is the timer for the farmer's movement.
 sf::Vector2f farmerMove({1.f, 0.f});
-int farmerDirectionRow = 2;  // Side-facing row.
+int farmerDirectionRow = 2; // Side-facing row.
 float farmerTimer = 0.f;
 float farmerSpeed = 40.f;
 
@@ -52,16 +51,20 @@ int farmerAnimationFrame = 0;
 // Right and left use the side-facing animation row.
 // Down uses row 0; up uses row 1.
 std::array<int, 4> farmerDirectionRows = {
-    2,  // right
-    2,  // left
-    0,  // down
-    1   // up
+    2, // right
+    2, // left
+    0, // down
+    1  // up
 };
 
 // This function handles overlapping between player and environment blocks
-struct Rect { float x, y, width, height; };
+struct Rect
+{
+    float x, y, width, height;
+};
 
-bool overlaps(const Rect& a, const Rect& b) {
+bool overlaps(const Rect &a, const Rect &b)
+{
     return a.x < b.x + b.width &&
            a.x + a.width > b.x &&
            a.y < b.y + b.height &&
@@ -72,19 +75,19 @@ bool overlaps(const Rect& a, const Rect& b) {
 void chooseRandomDirection(
 
     // This is the animal's movement direction. The function will change it.
-    sf::Vector2f& movement,
+    sf::Vector2f &movement,
 
     // This stores which animation row the animal should show. The function will change it.
-    int& directionRow,
+    int &directionRow,
 
     // This is the animal's countdown timer. The function resets it.
-    float& timer,
+    float &timer,
 
     // This is the list of possible movement directions.
-    const std::array<sf::Vector2f, 4>& directions,
+    const std::array<sf::Vector2f, 4> &directions,
 
     // This is the matching list of animation-row numbers.
-    const std::array<int, 4>& directionRows)
+    const std::array<int, 4> &directionRows)
 {
     // Pick a random whole number: 0, 1, 2, or 3.
     int choice = std::rand() % 4;
@@ -99,30 +102,43 @@ void chooseRandomDirection(
     timer = 1.f + (std::rand() % 200) / 100.f;
 }
 
-//This function tells the farmer to get cookin
+// This function tells the farmer to get cookin
 
 void chaseDirection(
 
-    // This is the animal's movement direction. The function will change it.
-    sf::Vector2f& movement,
+    // This is the farmer's movement direction. The function will change it.
+    sf::Vector2f &movement,
 
-    // This stores which animation row the animal should show. The function will change it.
-    int& directionRow,
+    // This stores which animation row the farmer should show. The function will change it.
+    int &directionRow,
 
-    // This is the animal's countdown timer. The function resets it.
-    float& timer,
+    // This is the farmer's countdown timer. The function resets it.
+    float &timer,
 
     // This is the list of possible movement directions.
-    const std::array<sf::Vector2f, 4>& directions,
+    const std::array<sf::Vector2f, 4> &directions,
 
     // This is the matching list of animation-row numbers.
-    const std::array<int, 4>& directionRows)
+    const std::array<int, 4> &directionRows,
+
+    // This is the vector between Turkey and Farmer.
+    const sf::Vector2f &visualDistance)
+{
+    // farmer direction - get farmer to turkey arrow
+    //(vector) and progressively move
+    // the farmer in that direction
+
+    float length = std::sqrt(
+        visualDistance.x * visualDistance.x + 
+        visualDistance.y * visualDistance.y);
+
+    if (length > 0.f)
     {
-        //farmer direction imperative
+        movement = visualDistance / length;
         
     }
 
-
+}
 
 int main()
 {
@@ -139,37 +155,37 @@ int main()
     const int worldheight = 1600;
     sf::View Camera = window.getDefaultView();
 
-    //Here I am putting in music! I am using an old track from my college days- 
-    // to be replaced with something more chiptuney
-    // for final game. 
+    // Here I am putting in music! I am using an old track from my college days-
+    //  to be replaced with something more chiptuney
+    //  for final game.
 
-    //sf::Music backgroundMusic;
+    // sf::Music backgroundMusic;
 
     // if (!backgroundMusic.openFromFile("/Users/ike/git/FarmGame/audio/ChickenGameLoop.wav"))
     // {
     //     std::cout << "ERROR! CANNOT FIND MUSIC!!" << std::endl;
 
     //     return 555;
-        
+
     // }
 
     // backgroundMusic.play();
 
-    //Textures for farmer
+    // Textures for farmer
     sf::Texture farmerWalkTexture;
 
-if (!farmerWalkTexture.loadFromFile(
-    "Textures/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Walk.png"))
-{
-    std::cout << "Could not load farmer walking texture\n";
-    return 10;
-}
+    if (!farmerWalkTexture.loadFromFile(
+            "Textures/Farm RPG FREE 16x16 - Tiny Asset Pack/Character/Walk.png"))
+    {
+        std::cout << "Could not load farmer walking texture\n";
+        return 10;
+    }
 
     // Making the Guy's house
 
     sf::Texture house_sprite_sheet;
 
-    //Loading sprite sheet from textures folder
+    // Loading sprite sheet from textures folder
 
     if (!house_sprite_sheet.loadFromFile("/Users/ike/git/FarmGame/Textures/Farm RPG FREE 16x16 - Tiny Asset Pack/Objects/House.png"))
     {
@@ -180,15 +196,15 @@ if (!farmerWalkTexture.loadFromFile(
         return 9;
     }
 
-    //Farmer sprite loading
+    // Farmer sprite loading
     sf::Vector2i farmerFrameSize(32, 32);
 
-sf::Sprite farmer = createSprite(
-    farmerWalkTexture,                         // Farmer walking texture.
-    {900.f, 400.f},                            // Starting world position.
-    {1.7f, 1.7f},                              // Display scale.
-    sf::IntRect({0, 0}, farmerFrameSize)       // First animation frame.
-);
+    sf::Sprite farmer = createSprite(
+        farmerWalkTexture,                   // Farmer walking texture.
+        {900.f, 400.f},                      // Starting world position.
+        {1.7f, 1.7f},                        // Display scale.
+        sf::IntRect({0, 0}, farmerFrameSize) // First animation frame.
+    );
 
     // This texture stores the full turkey sprite sheet image in memory.
     sf::Texture turkey_sprite_sheet;
@@ -228,47 +244,46 @@ sf::Sprite farmer = createSprite(
     // grass particle locations
 
     std::array<sf::Vector2f, 40> grassPositions = {
-    sf::Vector2f({120.f, 90.f}),
-    sf::Vector2f({620.f, 160.f}),
-    sf::Vector2f({380.f, 430.f}),
-    sf::Vector2f({890.f, 120.f}),
-    sf::Vector2f({1120.f, 280.f}),
-    sf::Vector2f({1480.f, 180.f}),
-    sf::Vector2f({1780.f, 350.f}),
-    sf::Vector2f({950.f, 540.f}),
-    sf::Vector2f({1310.f, 650.f}),
-    sf::Vector2f({1650.f, 720.f}),
-    sf::Vector2f({160.f, 780.f}),
-    sf::Vector2f({520.f, 920.f}),
-    sf::Vector2f({1040.f, 860.f}),
-    sf::Vector2f({1420.f, 1050.f}),
-    sf::Vector2f({1850.f, 1160.f}),
-    sf::Vector2f({280.f, 1270.f}),
-    sf::Vector2f({710.f, 1400.f}),
-    sf::Vector2f({1180.f, 1320.f}),
-    sf::Vector2f({1540.f, 1460.f}),
-    sf::Vector2f({1900.f, 1510.f}),
-    sf::Vector2f({75.f, 250.f}),
-    sf::Vector2f({330.f, 620.f}),
-    sf::Vector2f({760.f, 310.f}),
-    sf::Vector2f({1010.f, 90.f}),
-    sf::Vector2f({1360.f, 430.f}),
-    sf::Vector2f({1720.f, 590.f}),
-    sf::Vector2f({1940.f, 180.f}),
-    sf::Vector2f({220.f, 1050.f}),
-    sf::Vector2f({460.f, 1160.f}),
-    sf::Vector2f({810.f, 730.f}),
-    sf::Vector2f({1090.f, 1120.f}),
-    sf::Vector2f({1260.f, 920.f}),
-    sf::Vector2f({1590.f, 970.f}),
-    sf::Vector2f({1810.f, 1360.f}),
-    sf::Vector2f({100.f, 1490.f}),
-    sf::Vector2f({640.f, 1540.f}),
-    sf::Vector2f({970.f, 1450.f}),
-    sf::Vector2f({1330.f, 1260.f}),
-    sf::Vector2f({1680.f, 1540.f}),
-    sf::Vector2f({1960.f, 920.f})
-};
+        sf::Vector2f({120.f, 90.f}),
+        sf::Vector2f({620.f, 160.f}),
+        sf::Vector2f({380.f, 430.f}),
+        sf::Vector2f({890.f, 120.f}),
+        sf::Vector2f({1120.f, 280.f}),
+        sf::Vector2f({1480.f, 180.f}),
+        sf::Vector2f({1780.f, 350.f}),
+        sf::Vector2f({950.f, 540.f}),
+        sf::Vector2f({1310.f, 650.f}),
+        sf::Vector2f({1650.f, 720.f}),
+        sf::Vector2f({160.f, 780.f}),
+        sf::Vector2f({520.f, 920.f}),
+        sf::Vector2f({1040.f, 860.f}),
+        sf::Vector2f({1420.f, 1050.f}),
+        sf::Vector2f({1850.f, 1160.f}),
+        sf::Vector2f({280.f, 1270.f}),
+        sf::Vector2f({710.f, 1400.f}),
+        sf::Vector2f({1180.f, 1320.f}),
+        sf::Vector2f({1540.f, 1460.f}),
+        sf::Vector2f({1900.f, 1510.f}),
+        sf::Vector2f({75.f, 250.f}),
+        sf::Vector2f({330.f, 620.f}),
+        sf::Vector2f({760.f, 310.f}),
+        sf::Vector2f({1010.f, 90.f}),
+        sf::Vector2f({1360.f, 430.f}),
+        sf::Vector2f({1720.f, 590.f}),
+        sf::Vector2f({1940.f, 180.f}),
+        sf::Vector2f({220.f, 1050.f}),
+        sf::Vector2f({460.f, 1160.f}),
+        sf::Vector2f({810.f, 730.f}),
+        sf::Vector2f({1090.f, 1120.f}),
+        sf::Vector2f({1260.f, 920.f}),
+        sf::Vector2f({1590.f, 970.f}),
+        sf::Vector2f({1810.f, 1360.f}),
+        sf::Vector2f({100.f, 1490.f}),
+        sf::Vector2f({640.f, 1540.f}),
+        sf::Vector2f({970.f, 1450.f}),
+        sf::Vector2f({1330.f, 1260.f}),
+        sf::Vector2f({1680.f, 1540.f}),
+        sf::Vector2f({1960.f, 920.f})};
 
     // stone sprite making
 
@@ -292,8 +307,6 @@ sf::Sprite farmer = createSprite(
         return 5;
     }
 
-
-
     // Load the texture for chicks
     sf::Texture chick_sprite_sheet;
 
@@ -305,23 +318,20 @@ sf::Sprite farmer = createSprite(
         // Stop the program because the turkey sprite cannot be drawn without this texture.
         return 6;
     }
-    
 
     std::array<sf::Sprite, 3> chicks = {
-        createSprite (chick_sprite_sheet, {450.f,110.f}, {1.5,1.5}, sf::IntRect({0, 0}, chicksize)),
-        createSprite (chick_sprite_sheet, {580.f, 130.f}, {1.5,1.5}, sf::IntRect({0, 0}, chicksize)),
-        createSprite (chick_sprite_sheet, {650.f, 170.f}, {1.5,1.5},  sf::IntRect({0, 0}, chicksize))
-    };
+        createSprite(chick_sprite_sheet, {450.f, 110.f}, {1.5, 1.5}, sf::IntRect({0, 0}, chicksize)),
+        createSprite(chick_sprite_sheet, {580.f, 130.f}, {1.5, 1.5}, sf::IntRect({0, 0}, chicksize)),
+        createSprite(chick_sprite_sheet, {650.f, 170.f}, {1.5, 1.5}, sf::IntRect({0, 0}, chicksize))};
 
-    //Guy House Sprite
+    // Guy House Sprite
 
-    sf::Sprite House(house_sprite_sheet, sf::IntRect({144,0}, {80,112}));
+    sf::Sprite House(house_sprite_sheet, sf::IntRect({144, 0}, {80, 112}));
 
-    //house position
+    // house position
 
     House.setPosition({40, 10});
-    House.setScale({4.5,4.5});
-
+    House.setScale({4.5, 4.5});
 
     // bull sprite
 
@@ -411,8 +421,6 @@ sf::Sprite farmer = createSprite(
     int chickanimationframe = 0;
     float chickspeed = 35.f;
 
-
-
     // The clock measures the time between frames.
     sf::Clock clock;
 
@@ -421,82 +429,71 @@ sf::Sprite farmer = createSprite(
 
     // Fence rectangle that also defines the bull's allowed movement area.
 
-        float topfenceleft = 410.f;
-        float topfencetop = 70.f;
-        float topfencewidth = 300.f;
-        float topfenceheight = 150.f;
+    float topfenceleft = 410.f;
+    float topfencetop = 70.f;
+    float topfencewidth = 300.f;
+    float topfenceheight = 150.f;
 
-        float fenceleft = 380.f;
-        float fencetop = 260.f;
-        float fencewidth = 360.f;
-        float fenceheight = 300.f;
+    float fenceleft = 380.f;
+    float fencetop = 260.f;
+    float fencewidth = 360.f;
+    float fenceheight = 300.f;
 
-        //Here is the fence area points
+    // Here is the fence area points
 
     std::array<sf::FloatRect, 2> fenceAreas = {
-        sf::FloatRect({410.f, 70.f}, {300.f, 150.f}),  // empty pen
-        sf::FloatRect({380.f, 260.f}, {360.f, 300.f})  // bull pen
+        sf::FloatRect({410.f, 70.f}, {300.f, 150.f}), // empty pen
+        sf::FloatRect({380.f, 260.f}, {360.f, 300.f}) // bull pen
     };
 
-    
-//Here is the world boundary rectangle 
-    sf::FloatRect WorldBounds ({0,0}, {2000, 1600});
-    
+    // Here is the world boundary rectangle
+    sf::FloatRect WorldBounds({0, 0}, {2000, 1600});
 
-// This list holds the four directions an animal can walk.
-std::array<sf::Vector2f, 4> directions = {
+    // This list holds the four directions an animal can walk.
+    std::array<sf::Vector2f, 4> directions = {
 
-    // Number 0: walk right.
-    sf::Vector2f({1.f, 0.f}),
+        // Number 0: walk right.
+        sf::Vector2f({1.f, 0.f}),
 
-    // Number 1: walk left.
-    sf::Vector2f({-1.f, 0.f}),
+        // Number 1: walk left.
+        sf::Vector2f({-1.f, 0.f}),
 
-    // Number 2: walk down.
-    sf::Vector2f({0.f, 1.f}),
+        // Number 2: walk down.
+        sf::Vector2f({0.f, 1.f}),
 
-    // Number 3: walk up.
-    sf::Vector2f({0.f, -1.f})
-};
+        // Number 3: walk up.
+        sf::Vector2f({0.f, -1.f})};
 
-// This list says which sprite-sheet row matches each direction above.
-std::array<int, 4> directionRows = {
+    // This list says which sprite-sheet row matches each direction above.
+    std::array<int, 4> directionRows = {
 
-    // Number 0 matches the right-walking sprites.
-    rightRow,
+        // Number 0 matches the right-walking sprites.
+        rightRow,
 
-    // Number 1 matches the left-walking sprites.
-    leftRow,
+        // Number 1 matches the left-walking sprites.
+        leftRow,
 
-    // Number 2 matches the down-walking sprites.
-    downRow,
+        // Number 2 matches the down-walking sprites.
+        downRow,
 
-    // Number 3 matches the up-walking sprites.
-    upRow
-};
-
-
+        // Number 3 matches the up-walking sprites.
+        upRow};
 
     std::array<sf::Vector2f, 3> chickmoves = {
 
         sf::Vector2f(1.f, 0.f),
         sf::Vector2f(-1.f, 0.f),
-        sf::Vector2f(0.f, 1.f)
-    };
-
+        sf::Vector2f(0.f, 1.f)};
 
     std::array<int, 3> chickdirectionrows = {
 
         rightRow,
         leftRow,
-        downRow
-    };
+        downRow};
 
     std::array<float, 3> chicktimers = {
 
-        0.f, 0.5f, 1.f
-    };
-
+        0.f, 0.5f, 1.f};
 
     // Keep the game running while the window is open.
     while (window.isOpen())
@@ -566,9 +563,6 @@ std::array<int, 4> directionRows = {
                 directionrow = rightRow;
             }
         }
-        
-
-        
 
         // Animate only while the turkey is moving.
         if (movement.x != 0.f || movement.y != 0.f)
@@ -605,23 +599,22 @@ std::array<int, 4> directionRows = {
         sf::FloatRect turkeyRect = turkey.getGlobalBounds();
         sf::FloatRect stoneRect = pebble.getGlobalBounds();
 
-        //The Collision code should go here!
-if (turkeyRect.findIntersection(stoneRect))
-{
-    turkey.setPosition(oldTurkeyPosition);
-}
+        // The Collision code should go here!
+        if (turkeyRect.findIntersection(stoneRect))
+        {
+            turkey.setPosition(oldTurkeyPosition);
+        }
 
-if (turkeyRect.findIntersection(fenceAreas.at(0)) || 
-                    turkeyRect.findIntersection(fenceAreas.at(1)))
-{
-    turkey.setPosition(oldTurkeyPosition);
-}
+        if (turkeyRect.findIntersection(fenceAreas.at(0)) ||
+            turkeyRect.findIntersection(fenceAreas.at(1)))
+        {
+            turkey.setPosition(oldTurkeyPosition);
+        }
 
-if (!turkeyRect.findIntersection(WorldBounds))
-{
-    turkey.setPosition(oldTurkeyPosition);
-}
-
+        if (!turkeyRect.findIntersection(WorldBounds))
+        {
+            turkey.setPosition(oldTurkeyPosition);
+        }
 
         // Choose the correct 32x32 rectangle from the sprite sheet.
         // X chooses the animation frame column, and Y chooses the direction row.
@@ -631,76 +624,98 @@ if (!turkeyRect.findIntersection(WorldBounds))
 
         sf::Vector2f TurkeyScale = turkey.getScale();
 
-        sf::Vector2f TurkeyCenter(TurkeyPosition.x + framesize.x * TurkeyScale.x/2.0f,
-        TurkeyPosition.y + framesize.y * TurkeyScale.y/2.0f);
+        sf::Vector2f TurkeyCenter(TurkeyPosition.x + framesize.x * TurkeyScale.x / 2.0f,
+                                  TurkeyPosition.y + framesize.y * TurkeyScale.y / 2.0f);
         Camera.setCenter({std::clamp(TurkeyCenter.x, 400.f, worldwidth - 400.f),
-                 std::clamp(TurkeyCenter.y, 300.f, worldheight - 300.f) });
+                          std::clamp(TurkeyCenter.y, 300.f, worldheight - 300.f)});
         window.setView(Camera);
 
+        // Farmer movement - The farmer will either randomly move around, or chase the turkey if it moves within close distance to the farmer.
 
+        sf::Vector2f visualDistance = turkey.getPosition() - farmer.getPosition();
+        sf::Vector2f minimalChaseDistance = {25.f, 25.f};
+        float farmerTurkeyDistance = std::sqrt(
+            visualDistance.x * visualDistance.x + visualDistance.y * visualDistance.y);
 
-        
+        if (farmerTurkeyDistance < 210.f)
+        {
+            farmerTimer -= dt;
 
-//Farmer movement - The farmer will either randomly move around, or chase the turkey if it moves within close distance to the farmer.
+            if (farmerTimer < 0.f)
+            {
+                chaseDirection(farmerMove,
+                               farmerDirectionRow,
+                               farmerTimer,
+                               directions,
+                               farmerDirectionRows,
+                               visualDistance);
+            }
+            sf::Vector2f oldFarmerPosition = farmer.getPosition();
 
-sf::Vector2f visualDistance = turkey.getPosition() - farmer.getPosition();
-sf::Vector2f minimalChaseDistance = {25.f,25.f};
-float farmerTurkeyDistance = std::sqrt(
-    visualDistance.x * visualDistance.x + visualDistance.y * visualDistance.y
-);
+            farmer.move({farmerMove.x * farmerSpeed * dt,
+                         farmerMove.y * farmerSpeed * dt});
 
+            if (farmer.getGlobalBounds().findIntersection(fenceAreas[0]) ||
+                farmer.getGlobalBounds().findIntersection(fenceAreas[1]))
+            {
+                farmer.setPosition(oldFarmerPosition);
+                farmerTimer = 0.f;
+            }
 
-if(farmerTurkeyDistance < 210.f)
-{
-    farmerTimer -= dt;
-    
-    
-}
-    else
-{
-    farmerTimer -= dt;
+            farmerAnimationTimer += dt;
 
-    if (farmerTimer < 0.f)
-{
-    chooseRandomDirection(
-        farmerMove,
-        farmerDirectionRow,
-        farmerTimer,
-        directions,
-        farmerDirectionRows
-    );
-}
+            if (farmerAnimationTimer >= animationFrameTime)
+            {
+                farmerAnimationTimer = 0.f;
+                farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
+            }
 
-sf::Vector2f oldFarmerPosition = farmer.getPosition();
+            farmer.setTextureRect(
+                sf::IntRect(
+                    {farmerAnimationFrame * farmerFrameSize.x,
+                     farmerDirectionRow * farmerFrameSize.y},
+                    farmerFrameSize));
+        }
+        else
+        {
+            farmerTimer -= dt;
 
-farmer.move({
-    farmerMove.x * farmerSpeed * dt,
-    farmerMove.y * farmerSpeed * dt
-});
+            if (farmerTimer < 0.f)
+            {
+                chooseRandomDirection(
+                    farmerMove,
+                    farmerDirectionRow,
+                    farmerTimer,
+                    directions,
+                    farmerDirectionRows);
+            }
 
-if (farmer.getGlobalBounds().findIntersection(fenceAreas[0]) ||
-    farmer.getGlobalBounds().findIntersection(fenceAreas[1]))
-{
-    farmer.setPosition(oldFarmerPosition);
-    farmerTimer = 0.f;
-}
+            sf::Vector2f oldFarmerPosition = farmer.getPosition();
 
-farmerAnimationTimer += dt;
+            farmer.move({farmerMove.x * farmerSpeed * dt,
+                         farmerMove.y * farmerSpeed * dt});
 
-if (farmerAnimationTimer >= animationFrameTime)
-{
-    farmerAnimationTimer = 0.f;
-    farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
-}
+            if (farmer.getGlobalBounds().findIntersection(fenceAreas[0]) ||
+                farmer.getGlobalBounds().findIntersection(fenceAreas[1]))
+            {
+                farmer.setPosition(oldFarmerPosition);
+                farmerTimer = 0.f;
+            }
 
-farmer.setTextureRect(
-    sf::IntRect(
-        {farmerAnimationFrame * farmerFrameSize.x,
-         farmerDirectionRow * farmerFrameSize.y},
-        farmerFrameSize
-    )
-);
-}
+            farmerAnimationTimer += dt;
+
+            if (farmerAnimationTimer >= animationFrameTime)
+            {
+                farmerAnimationTimer = 0.f;
+                farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
+            }
+
+            farmer.setTextureRect(
+                sf::IntRect(
+                    {farmerAnimationFrame * farmerFrameSize.x,
+                     farmerDirectionRow * farmerFrameSize.y},
+                    farmerFrameSize));
+        }
 
         // Clear the window then load grass tiles
         window.clear();
@@ -714,30 +729,26 @@ farmer.setTextureRect(
         }
 
         // Draw a few grass decoration sprites on top of the background.
-        for (const sf::Vector2f& position : grassPositions)
+        for (const sf::Vector2f &position : grassPositions)
         {
             smallgrass.setPosition(position);
             window.draw(smallgrass);
         }
 
         // Draw a few stone decoration sprites on top of the background.
-        
+
         window.draw(pebble);
         // pebble.setPosition({520.f, 280.f});
         // window.draw(pebble);
         // pebble.setPosition({700.f, 470.f});
         // window.draw(pebble);
 
-
         // House draw
-       window.draw(House);
+        window.draw(House);
 
-       //Farmer draw
-       window.draw(farmer);
+        // Farmer draw
+        window.draw(farmer);
 
-
-
-        
         // Distance between repeated fence sprites when drawing the pen border.
         float horizontalfencestep = horizontal_fence_sprite.getSize().x * horizontalfence.getScale().x;
         float verticalfencestep = vertical_fence_sprite.getSize().y * verticalfence.getScale().y;
@@ -757,88 +768,80 @@ farmer.setTextureRect(
         float topInsideRight = topfenceleft + topfencewidth - fencemargin;
         float topInsideBottom = topfencetop + topfenceheight - fencemargin;
 
-
         chickanimtimer += dt;
-        if(chickanimtimer>=animationFrameTime)
+        if (chickanimtimer >= animationFrameTime)
         {
             chickanimtimer = 0.f;
-            chickanimationframe = (chickanimationframe +1)%6;
+            chickanimationframe = (chickanimationframe + 1) % 6;
         }
 
         for (int i = 0; i < chicks.size(); i++)
-{
-    // Count down until this chick chooses a new direction.
-    chicktimers[i] -= dt;
+        {
+            // Count down until this chick chooses a new direction.
+            chicktimers[i] -= dt;
 
-    // Pick a new direction when its timer runs out.
-    if (chicktimers[i] < 0.f)
-    {
-        chooseRandomDirection(
-            chickmoves[i],
-            chickdirectionrows[i],
-            chicktimers[i],
-            directions,
-            directionRows
-        );
-    }
+            // Pick a new direction when its timer runs out.
+            if (chicktimers[i] < 0.f)
+            {
+                chooseRandomDirection(
+                    chickmoves[i],
+                    chickdirectionrows[i],
+                    chicktimers[i],
+                    directions,
+                    directionRows);
+            }
 
-    // Show the correct walking-animation frame.
-    chicks[i].setTextureRect(
-        sf::IntRect(
-            {chickanimationframe * chicksize.x,
-             chickdirectionrows[i] * chicksize.y},
-            chicksize
-        )
-    );
+            // Show the correct walking-animation frame.
+            chicks[i].setTextureRect(
+                sf::IntRect(
+                    {chickanimationframe * chicksize.x,
+                     chickdirectionrows[i] * chicksize.y},
+                    chicksize));
 
-    // Move this chick in its chosen direction.
-    chicks[i].move({
-        chickmoves[i].x * chickspeed * dt,
-        chickmoves[i].y * chickspeed * dt
-    });
+            // Move this chick in its chosen direction.
+            chicks[i].move({chickmoves[i].x * chickspeed * dt,
+                            chickmoves[i].y * chickspeed * dt});
 
-    // Get the chick's new position.
-    sf::Vector2f chickpos = chicks[i].getPosition();
+            // Get the chick's new position.
+            sf::Vector2f chickpos = chicks[i].getPosition();
 
-    // Find the furthest right and bottom positions the chick can use.
-    float chickright = topInsideRight - chicksize.x * chicks[i].getScale().x;
-    float chickbottom = topInsideBottom - chicksize.y * chicks[i].getScale().y;
+            // Find the furthest right and bottom positions the chick can use.
+            float chickright = topInsideRight - chicksize.x * chicks[i].getScale().x;
+            float chickbottom = topInsideBottom - chicksize.y * chicks[i].getScale().y;
 
-    // Check whether the chick reached a fence.
-    bool chickhitfence = chickpos.x < topInsideLeft ||
-                         chickpos.x > chickright ||
-                         chickpos.y < topInsideTop ||
-                         chickpos.y > chickbottom;
+            // Check whether the chick reached a fence.
+            bool chickhitfence = chickpos.x < topInsideLeft ||
+                                 chickpos.x > chickright ||
+                                 chickpos.y < topInsideTop ||
+                                 chickpos.y > chickbottom;
 
-    // Keep the chick inside its pen.
-    chickpos.x = std::clamp(chickpos.x, topInsideLeft, chickright);
-    chickpos.y = std::clamp(chickpos.y, topInsideTop, chickbottom);
-    chicks[i].setPosition(chickpos);
+            // Keep the chick inside its pen.
+            chickpos.x = std::clamp(chickpos.x, topInsideLeft, chickright);
+            chickpos.y = std::clamp(chickpos.y, topInsideTop, chickbottom);
+            chicks[i].setPosition(chickpos);
 
-    // Tell it to pick a new direction next frame after a fence hit.
-    if (chickhitfence)
-    {
-        chicktimers[i] = 0.f;
-    }
-}
-
-
+            // Tell it to pick a new direction next frame after a fence hit.
+            if (chickhitfence)
+            {
+                chicktimers[i] = 0.f;
+            }
+        }
 
         // Reduce the bull's direction timer by the time since the last frame.
-bulltimer -= dt;
+        bulltimer -= dt;
 
-// Check whether it is time for the bull to choose a new direction.
-if (bulltimer < 0.f)
-{
-    // Choose a direction, animation row, and new timer for the bull.
-    chooseRandomDirection(
-        bullmove,          // The bull's movement direction.
-        bulldirectionrow,  // The bull's sprite-sheet row.
-        bulltimer,         // The bull's direction timer.
-        directions,        // The four possible directions.
-        directionRows      // The sprite row for each direction.
-    );
-}
+        // Check whether it is time for the bull to choose a new direction.
+        if (bulltimer < 0.f)
+        {
+            // Choose a direction, animation row, and new timer for the bull.
+            chooseRandomDirection(
+                bullmove,         // The bull's movement direction.
+                bulldirectionrow, // The bull's sprite-sheet row.
+                bulltimer,        // The bull's direction timer.
+                directions,       // The four possible directions.
+                directionRows     // The sprite row for each direction.
+            );
+        }
 
         bull.setTextureRect(sf::IntRect({bull_animation_frame * bullsize.x, bulldirectionrow * bullsize.y}, bullsize));
 
@@ -906,7 +909,7 @@ if (bulltimer < 0.f)
             }
         };
 
-        for(const sf::Sprite& chick:chicks)
+        for (const sf::Sprite &chick : chicks)
         {
             window.draw(chick);
         }
@@ -914,9 +917,8 @@ if (bulltimer < 0.f)
         drawfence(topfenceleft, topfencetop, topfencewidth, topfenceheight);
         drawfence(fenceleft, fencetop, fencewidth, fenceheight);
 
-
-                         // Draw the bull after movement and collision correction.
-                         window.draw(bull);
+        // Draw the bull after movement and collision correction.
+        window.draw(bull);
 
         // Draw the turkey sprite after choosing its position and sprite sheet frame.
         window.draw(turkey);
