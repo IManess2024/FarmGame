@@ -112,11 +112,11 @@ void chaseDirection(
     // This stores which animation row the farmer should show. The function will change it.
     int &directionRow,
 
-    // This is the farmer's countdown timer. The function resets it.
-    float &timer,
-
     // This is the list of possible movement directions.
     const std::array<sf::Vector2f, 4> &directions,
+
+    //This is the timer for the farmer
+    float &timer,
 
     // This is the matching list of animation-row numbers.
     const std::array<int, 4> &directionRows,
@@ -124,19 +124,46 @@ void chaseDirection(
     // This is the vector between Turkey and Farmer.
     const sf::Vector2f &visualDistance)
 {
-    // farmer direction - get farmer to turkey arrow
-    //(vector) and progressively move
-    // the farmer in that direction
+    // farmer direction 
 
-    float length = std::sqrt(
-        visualDistance.x * visualDistance.x + 
-        visualDistance.y * visualDistance.y);
-
-    if (length > 0.f)
+    if( visualDistance.x == 0.f && visualDistance.y == 0.f)
     {
-        movement = visualDistance / length;
+        return;
+    }
+    else
+    {
+        int direction;
+        if(std::abs(visualDistance.x) >= std::abs(visualDistance.y))
+        {
+            if(visualDistance.x > 0.f)
+            {
+                direction = 0.f;
+            }
+            else
+            {
+                direction = 1.f;
+
+            }
+        }
+        else
+        {
+            if(visualDistance.y > 0.f)
+            {
+                direction = 2.f;
+            }
+            else
+            {
+                direction = 3.f;
+
+            }
+        }
+        movement = directions[direction];
+        directionRow = directionRows[direction];
+        timer = 0.5f;
 
     }
+   
+
 
 }
 
@@ -692,8 +719,8 @@ int main()
             {
                 chaseDirection(farmerMove,
                                farmerDirectionRow,
-                               farmerTimer,
                                directions,
+                               farmerTimer,
                                farmerDirectionRows,
                                visualDistance);
             }
