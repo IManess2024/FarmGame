@@ -135,7 +135,7 @@ void chaseDirection(
     if (length > 0.f)
     {
         movement = visualDistance / length;
-        
+
     }
 
 }
@@ -587,6 +587,53 @@ int main()
 
             // Reset the timer so the next movement starts cleanly.
             anim_timer = 0.f;
+        }
+
+        // Bull animation (fine for now, but let's work on refactoring later)
+
+        if (bulltimer < 0.f)
+        {
+            // Choose one of four straight-line directions: right, left, down, or up.
+            int direction = std::rand() % 4;
+            if (direction == 0)
+            {
+                bullmove = {1.f, 0.f};
+                bulldirectionrow = rightRow;
+            }
+            if (direction == 1)
+            {
+                bullmove = {-1.f, 0.f};
+                bulldirectionrow = leftRow;
+            }
+            if (direction == 2)
+            {
+                bullmove = {0.f, 1.f};
+                bulldirectionrow = downRow;
+            }
+            if (direction == 3)
+            {
+                bullmove = {0.f, -1.f};
+                bulldirectionrow = upRow;
+            }
+            // Wait 1 to 3 seconds before choosing another random direction.
+            bulltimer = 1.f + (std::rand() % 200) / 100.f;
+        }
+
+        bool bullmovement = bullmove.x != 0.f || bullmove.y != 0.f;
+
+        if (bullmovement)
+        {
+            bull_anim_timer += dt;
+            if (bull_anim_timer >= animationFrameTime)
+            {
+                bull_anim_timer = 0.f;
+                bull_animation_frame = (bull_animation_frame + 1) % 6;
+            }
+        }
+        else
+        {
+            bull_animation_frame = 0;
+            bull_anim_timer = 0.f;
         }
 
         sf::Vector2f oldTurkeyPosition = turkey.getPosition();
