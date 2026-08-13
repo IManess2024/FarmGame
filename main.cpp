@@ -115,7 +115,7 @@ void chaseDirection(
     // This is the list of possible movement directions.
     const std::array<sf::Vector2f, 4> &directions,
 
-    //This is the timer for the farmer
+    // This is the timer for the farmer
     float &timer,
 
     // This is the matching list of animation-row numbers.
@@ -124,47 +124,41 @@ void chaseDirection(
     // This is the vector between Turkey and Farmer.
     const sf::Vector2f &visualDistance)
 {
-    // farmer direction 
+    // farmer direction
 
-    if( visualDistance.x == 0.f && visualDistance.y == 0.f)
+    if (visualDistance.x == 0.f && visualDistance.y == 0.f)
     {
         return;
     }
     else
     {
         int direction;
-        if(std::abs(visualDistance.x) >= std::abs(visualDistance.y))
+        if (std::abs(visualDistance.x) >= std::abs(visualDistance.y))
         {
-            if(visualDistance.x > 0.f)
+            if (visualDistance.x > 0.f)
             {
                 direction = 0.f;
             }
             else
             {
                 direction = 1.f;
-
             }
         }
         else
         {
-            if(visualDistance.y > 0.f)
+            if (visualDistance.y > 0.f)
             {
                 direction = 2.f;
             }
             else
             {
                 direction = 3.f;
-
             }
         }
         movement = directions[direction];
         directionRow = directionRows[direction];
         timer = 0.5f;
-
     }
-   
-
-
 }
 
 int main()
@@ -790,6 +784,17 @@ int main()
                      farmerDirectionRow * farmerFrameSize.y},
                     farmerFrameSize));
         }
+        if (farmerMove.x < 0)
+        {
+            auto farmerScale = farmer.getScale();
+            farmerScale.x = -1;
+            
+            //farmer.setScale({farmerMove.x < 0 ? -1.f : 1.f, 1.f});
+
+            farmer.setScale(farmerScale);
+        
+        }
+        
 
         // Clear the window then load grass tiles
         window.clear();
