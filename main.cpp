@@ -542,8 +542,8 @@ int main()
         bool right = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D);
         int pressedkeys = left + up + down + right;
 
-        if (pressedkeys == 1)
-        {
+       
+        
             // Check if W is pressed so the turkey moves up.
             if (up)
             {
@@ -555,7 +555,7 @@ int main()
             }
 
             // Check if S is pressed so the turkey moves down.
-            else if (down)
+            if (down)
             {
                 // Move down by adding to the y position.
                 movement.y += speed * dt;
@@ -565,7 +565,7 @@ int main()
             }
 
             // Check if A is pressed so the turkey moves left.
-            else if (left)
+            if (left)
             {
                 // Move left by subtracting from the x position.
                 movement.x -= speed * dt;
@@ -575,7 +575,7 @@ int main()
             }
 
             // Check if D is pressed so the turkey moves right.
-            else if (right)
+            if (right)
             {
                 // Move right by adding to the x position.
                 movement.x += speed * dt;
@@ -583,7 +583,7 @@ int main()
                 // Use the right-facing row from the sprite sheet.
                 directionrow = rightRow;
             }
-        }
+        
 
         // Animate only while the turkey is moving.
         if (movement.x != 0.f || movement.y != 0.f)
