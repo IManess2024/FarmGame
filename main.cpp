@@ -738,11 +738,11 @@ int main()
                 farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
             }
 
-            farmer.setTextureRect(
-                sf::IntRect(
-                    {farmerAnimationFrame * farmerFrameSize.x,
-                     farmerDirectionRow * farmerFrameSize.y},
-                    farmerFrameSize));
+            // farmer.setTextureRect(
+            //     sf::IntRect(
+            //         {farmerAnimationFrame * farmerFrameSize.x,
+            //          farmerDirectionRow * farmerFrameSize.y},
+            //         farmerFrameSize));
         }
         else
         {
@@ -777,23 +777,21 @@ int main()
                 farmerAnimationTimer = 0.f;
                 farmerAnimationFrame = (farmerAnimationFrame + 1) % 6;
             }
-
-            farmer.setTextureRect(
-                sf::IntRect(
-                    {farmerAnimationFrame * farmerFrameSize.x,
-                     farmerDirectionRow * farmerFrameSize.y},
-                    farmerFrameSize));
         }
-        if (farmerMove.x < 0)
-        {
-            auto farmerScale = farmer.getScale();
-            farmerScale.x = -1;
-            
-            //farmer.setScale({farmerMove.x < 0 ? -1.f : 1.f, 1.f});
+            sf::Vector2i farmerFramePosition(
+                    farmerAnimationFrame * farmerFrameSize.x,
+                     farmerDirectionRow * farmerFrameSize.y);
+            sf::Vector2i displayedFarmerFrameSize = farmerFrameSize;
 
-            farmer.setScale(farmerScale);
         
+        if(farmerMove.x < 0.f)
+        {
+            farmerFramePosition.x += farmerFrameSize.x;
+            displayedFarmerFrameSize.x = -farmerFrameSize.x;
+
         }
+        farmer.setTextureRect(sf::IntRect(farmerFramePosition, displayedFarmerFrameSize));
+
         
 
         // Clear the window then load grass tiles
