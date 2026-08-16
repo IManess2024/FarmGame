@@ -468,7 +468,7 @@ int main()
     };
 
     // Here is the world boundary rectangle
-    sf::FloatRect WorldBounds({0, 0}, {2000, 1600});
+    sf::FloatRect WorldBounds({50, 50}, {1900, 1500});
 
     // This list holds the four directions an animal can walk.
     std::array<sf::Vector2f, 4> directions = {
